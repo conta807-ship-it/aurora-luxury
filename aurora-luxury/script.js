@@ -1,0 +1,210 @@
+const linkPlanilhaCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5XRRQdOam8KfZ2ZE9FYL3oPECYHAf06vkY6MmVOggVilHAx3tsqrM6qkQyI1yoBr6D4Delv3WUS8B/pub?output=csv";
+const whatsappLoja = "5595981268370";
+
+let sacola = JSON.parse(localStorage.getItem("aurora_sacola")) || [];
+let valorFreteAtual = 0;
+let cepInformado = "";
+let todosProdutos = [];
+
+async function carregarProdutosDaPlanilha() {
+    const container = document.getElementById("lista-produtos");
+    if (!container) return;
+    container.innerHTML = "<p style='text-align:center; width:100%;'>Carregando coleção...</p>";
+
+    try {
+        const resposta = await fetch(linkPlanilhaCSV);
+        if (!resposta.ok) throw new Error("Erro ao acessar planilha");
+        
+        const textoCSV = await resposta.text();
+        const linhas = textoCSV.split(/\r?\n/).slice(1);
+        
+        todosProdutos = linhas
+            .filter(linha => linha.trim() !== "")
+            .map((linha, index) => {
+                const colunas = linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(col => col.replace(/^"|"$/g, '').trim());
+                return {
+                    id: index + 1,
+                    nome: colunas[0] || "",
+                    categoria: colunas[1] || "",
+                    precoTexto: colunas[2] || "R$ 0,00",
+                    precoNumero: converterPrecoParaNumero(colunas[2] || "0"),
+                    imagem: colunas[3] || "",
+                    tipo: (colunas[4] || "sacola").toLowerCase(),
+                    linkAfiliado: colunas[5] || ""
+                };
+            });
+
+        renderizarProdutos(todosProdutos);
+    } catch (erro) {
+        console.error("Detalhe do erro:", erro);
+        container.innerHTML = "<p style='text-align:center; width:100%;'>Não foi possível carregar os produtos. Verifique o link da planilha.</p>";
+    }
+}
+
+function converterPrecoParaNumero(texto) {
+    return parseFloat(texto.replace("R$", "").replace(/\./g, "").replace(",", ".").trim()) || 0;
+}
+
+function formatarMoeda(valor) {
+    return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function renderizarProdutos(lista) {
+    const container = document.getElementById("lista-produtos");
+    if (!container) return;
+    container.innerHTML = "";
+
+    lista.forEach(produto => {
+        const card = document.createElement("div");
+        card.className = "card-produto";
+
+        let botaoHtml = "";
+        if (produto.tipo === "afiliado" && produto.linkAfiliado) {
+            botaoHtml = `<a href="${produto.linkAfiliado}" target="_blank" rel="noopener noreferrer" class="btn-comprar">Comprar na Loja Parceira</a>`;
+        } else {
+            botaoHtml = `<button class="btn-comprar" onclick="adicionarNaSacola(${produto.id})">Adicionar à Sacola</button>`;
+        }
+
+        card.innerHTML = `
+            <img src="${produto.imagem}" alt="${produto.nome}" class="foto-produto">
+            <h4>${produto.nome}</h4>
+            <p class="preco">${produto.precoTexto}</p>
+            ${botaoHtml}
+        `;
+        container.appendChild(card);
+    });
+}
+
+function filtrarCategoria(categoria) {
+    if (categoria === "Todos") {
+        renderizarProdutos(todosProdutos);
+    } else {
+        const filtrados = todosProdutos.filter(p => p.categoria.toLowerCase() === categoria.toLowerCase());
+        renderizarProdutos(filtrados);
+    }
+    const vitrine = document.getElementById("vitrine");
+    if (vitrine) vitrine.scrollIntoView({ behavior: "smooth" });
+}
+
+function alternarSacola() {
+    document.getElementById("gaveta-sacola").classList.toggle("aberta");
+    document.getElementById("overlay-sacola").classList.toggle("ativo");
+}
+
+function adicionarNaSacola(idProduto) {
+    const item = todosProdutos.find(p => p.id === idProduto);
+    if (!item) return;
+
+    sacola.push(item);
+    salvarEAtualizarSacola();
+    alternarSacola();
+}
+
+function removerDaSacola(indice) {
+    sacola.splice(indice, 1);
+    salvarEAtualizarSacola();
+}
+
+function salvarEAtualizarSacola() {
+    localStorage.setItem("aurora_sacola", JSON.stringify(sacola));
+    const contador = document.getElementById("contador-carrinho");
+    if (contador) contador.innerText = sacola.length;
+
+    const listaHtml = document.getElementById("itens-sacola");
+    if (!listaHtml) return;
+    listaHtml.innerHTML = "";
+
+    if (sacola.length === 0) {
+        listaHtml.innerHTML = "<p style='text-align:center; color:#777;'>Sua sacola está vazia.</p>";
+    }
+
+    let subtotal = 0;
+    sacola.forEach((item, index) => {
+        subtotal += item.precoNumero;
+        listaHtml.innerHTML += `
+            <div class="item-salvo">
+                <div>
+                    <strong>${item.nome}</strong><br>
+                    <small>${formatarMoeda(item.precoNumero)}</small>
+                </div>
+                <button class="btn-remover" onclick="removerDaSacola(${index})">Remover</button>
+            </div>
+        `;
+    });
+
+    const elSubtotal = document.getElementById("valor-subtotal");
+    const elTotal = document.getElementById("valor-total");
+    if (elSubtotal) elSubtotal.innerText = formatarMoeda(subtotal);
+    if (elTotal) elTotal.innerText = formatarMoeda(subtotal + valorFreteAtual);
+}
+
+function calcularFrete() {
+    const input = document.getElementById("input-cep").value.replace(/\D/g, "");
+    const infoFrete = document.getElementById("resultado-frete");
+
+    if (input.length !== 8) {
+        infoFrete.innerText = "Digite um CEP válido com 8 números.";
+        return;
+    }
+
+    cepInformado = `${input.slice(0, 5)}-${input.slice(5)}`;
+    const prefixo3 = input.slice(0, 3);
+    const primeiroDigito = input.slice(0, 1);
+    const prefixo2 = input.slice(0, 2);
+
+    if (prefixo3 === "693") {
+        valorFreteAtual = 15.00;
+        infoFrete.innerText = `Roraima (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    } else if (["68", "69", "76", "77"].includes(prefixo2)) {
+        valorFreteAtual = 35.00;
+        infoFrete.innerText = `Região Norte (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    } else if (["4", "5"].includes(primeiroDigito) || ["60", "61", "62", "63", "64", "65", "66", "67"].includes(prefixo2)) {
+        valorFreteAtual = 55.00;
+        infoFrete.innerText = `Região Nordeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    } else if (primeiroDigito === "7") {
+        valorFreteAtual = 49.90;
+        infoFrete.innerText = `Região Centro-Oeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    } else if (["0", "1", "2", "3"].includes(primeiroDigito)) {
+        valorFreteAtual = 49.90;
+        infoFrete.innerText = `Região Sudeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    } else {
+        valorFreteAtual = 59.90;
+        infoFrete.innerText = `Região Sul (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
+    }
+
+    document.getElementById("valor-frete").innerText = formatarMoeda(valorFreteAtual);
+    salvarEAtualizarSacola();
+}
+
+function prepararLinkWhatsApp() {
+    if (sacola.length === 0) {
+        alert("Adicione pelo menos um produto à sacola antes de finalizar.");
+        return;
+    }
+
+    let texto = "*Olá! Gostaria de finalizar meu pedido na GA Group Aurora Luxury:*\n\n";
+    let subtotal = 0;
+
+    sacola.forEach(item => {
+        texto += `• ${item.nome} - ${formatarMoeda(item.precoNumero)}\n`;
+        subtotal += item.precoNumero;
+    });
+
+    texto += `\n*Subtotal:* ${formatarMoeda(subtotal)}`;
+    if (cepInformado) {
+        texto += `\n*CEP:* ${cepInformado}`;
+        texto += `\n*Frete:* ${formatarMoeda(valorFreteAtual)}`;
+    }
+    texto += `\n*Total Estimado:* ${formatarMoeda(subtotal + valorFreteAtual)}`;
+
+    const numeroLimpo = whatsappLoja.replace(/\D/g, "");
+    const mensagem = encodeURIComponent(texto);
+    const barra = String.fromCharCode(47);
+    const destino = "https:" + barra + barra + "wa.me" + barra + numeroLimpo + "?text=" + mensagem;
+
+    window.location.href = destino;
+}
+
+salvarEAtualizarSacola();
+carregarProdutosDaPlanilha();
+
