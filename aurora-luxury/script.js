@@ -1,4 +1,4 @@
-const linkPlanilhaCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ5XRRQdOam8KfZ2ZE9FYL3oPECYHAf06vkY6MmVOggVilHAx3tsqrM6qkQyI1yoBr6D4Delv3WUS8B/pub?output=csv";
+const linkPlanilhaCSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQxIph7YIHFhXKEtgNQBIq8DOaOT24Lj8W-46nNnqWMZ1I7ECjK9VV0dY_-qYrahk6aRT3zJ30eFeVs/pub?output=csv";
 const whatsappLoja = "5595981268370";
 
 let sacola = JSON.parse(localStorage.getItem("aurora_sacola")) || [];
@@ -148,26 +148,31 @@ function calcularFrete() {
     }
 
     cepInformado = `${input.slice(0, 5)}-${input.slice(5)}`;
-    const prefixo3 = input.slice(0, 3);
     const primeiroDigito = input.slice(0, 1);
     const prefixo2 = input.slice(0, 2);
 
-    if (prefixo3 === "693") {
-        valorFreteAtual = 15.00;
-        infoFrete.innerText = `Roraima (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
-    } else if (["68", "69", "76", "77"].includes(prefixo2)) {
+    // 1. Região Norte (RR, AM, PA, AP, AC, RO, TO)
+    if (["66", "67", "68", "69", "76", "77"].includes(prefixo2)) {
         valorFreteAtual = 35.00;
         infoFrete.innerText = `Região Norte (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
-    } else if (["4", "5"].includes(primeiroDigito) || ["60", "61", "62", "63", "64", "65", "66", "67"].includes(prefixo2)) {
+    }
+    // 2. Região Nordeste (BA, SE, AL, PE, PB, RN, CE, PI, MA)
+    else if (["4", "5"].includes(primeiroDigito) || ["60", "61", "62", "63", "64", "65"].includes(prefixo2)) {
         valorFreteAtual = 55.00;
         infoFrete.innerText = `Região Nordeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
-    } else if (primeiroDigito === "7") {
+    }
+    // 3. Região Centro-Oeste (DF, GO, MT, MS)
+    else if (primeiroDigito === "7") {
         valorFreteAtual = 49.90;
         infoFrete.innerText = `Região Centro-Oeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
-    } else if (["0", "1", "2", "3"].includes(primeiroDigito)) {
+    }
+    // 4. Região Sudeste (SP, RJ, ES, MG)
+    else if (["0", "1", "2", "3"].includes(primeiroDigito)) {
         valorFreteAtual = 49.90;
         infoFrete.innerText = `Região Sudeste (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
-    } else {
+    }
+    // 5. Região Sul (PR, SC, RS)
+    else {
         valorFreteAtual = 59.90;
         infoFrete.innerText = `Região Sul (CEP ${cepInformado}): ${formatarMoeda(valorFreteAtual)}`;
     }

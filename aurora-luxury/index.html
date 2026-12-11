@@ -86,7 +86,6 @@
         </div>
     </section>
 
-
     <section id="vitrine" class="vitrine container">
         <div class="vitrine-header">
             <h2 class="titulo-secao">Destaques da Coleção</h2>
@@ -130,11 +129,102 @@
         </div>
     </section>
 
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2026 GA Group Aurora Luxury. Todos os direitos reservados.</p>
+    <<footer class="footer">
+        <div class="container footer-grid">
+            <!-- Coluna 1: Marca -->
+            <div class="footer-col">
+                <img src="img/logo.png" alt="Logo GA Group Aurora Luxury" class="footer-logo">
+                <h3>GA Group Aurora Luxury</h3>
+                <p>Curadoria exclusiva de bolsas, roupas, joias, cosméticos e achadinhos selecionados com sofisticação.</p>
+            </div>
+
+            <!-- Coluna 2: Navegação Rápida -->
+            <div class="footer-col">
+                <h4>Categorias</h4>
+                <ul class="footer-lista">
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Bolsas')">Bolsas</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Roupas')">Roupas</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Joias')">Joias</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Cosméticos')">Cosméticos</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Achadinhos')">Achadinhos</a></li>
+                </ul>
+            </div>
+
+            <!-- Coluna 3: Atendimento e Redes -->
+            <div class="footer-col">
+                <h4>Atendimento & Redes</h4>
+                <p>Enviamos para todo o Brasil</p>
+                <p class="footer-horario">Seg a Sáb • 09h às 19h</p>
+                <div class="footer-botoes">
+                    <a href="95981268370" target="_blank" rel="noopener noreferrer" class="btn-footer-social">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        WhatsApp Oficial
+                    </a>
+                    <a href="https://www.instagram.com/group_aurorabr?lqvp=cnZ6bnRkd21ob3Bl" target="_blank" rel="noopener noreferrer" class="btn-footer-social">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                        </svg>
+                        Instagram
+                    </a>
+                </div>
+                <div class="footer-pagamentos">
+                    <span>Aceitamos:</span>
+                    <span class="badge-pgto">PIX</span>
+                    <span class="badge-pgto">Cartão de Crédito</span>
+                    <span class="badge-pgto">Débito</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 GA Group Aurora Luxury. Todos os direitos reservados.</p>
+            </div>
         </div>
     </footer>
+
+    <!-- Gaveta Lateral da Sacola + Frete -->
+    <div id="overlay-sacola" class="overlay-sacola" onclick="alternarSacola()"></div>
+    <aside id="gaveta-sacola" class="gaveta-sacola">
+        <div class="sacola-header">
+            <h3>Sua Sacola</h3>
+            <button onclick="alternarSacola()" class="btn-fechar-sacola">&times;</button>
+        </div>
+
+        <div id="itens-sacola" class="itens-sacola">
+            <!-- Itens salvos aparecem aqui -->
+        </div>
+
+        <div class="sacola-rodape">
+            <!-- Calculadora de Frete -->
+            <div class="box-frete">
+                <label for="input-cep">Calcular Frete (CEP):</label>
+                <div class="frete-input-group">
+                    <input type="text" id="input-cep" placeholder="00000-000" maxlength="9">
+                    <button onclick="calcularFrete()">Calcular</button>
+                </div>
+                <p id="resultado-frete" class="texto-frete"></p>
+            </div>
+
+            <div class="resumo-valores">
+                <p>Subtotal: <span id="valor-subtotal">R$ 0,00</span></p>
+                <p>Frete: <span id="valor-frete">A calcular</span></p>
+                <h4>Total: <span id="valor-total">R$ 0,00</span></h4>
+            </div>
+
+            <button id="btn-finalizar-wpp" type="button" onclick="prepararLinkWhatsApp()" class="btn-dourado btn-wpp-sacola">
+                Finalizar Pedido no WhatsApp
+            </button>
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+</body>
+</html>
 
         <!-- Gaveta Lateral da Sacola + Frete -->
     <div id="overlay-sacola" class="overlay-sacola" onclick="alternarSacola()"></div>
