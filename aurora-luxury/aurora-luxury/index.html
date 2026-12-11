@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GA Group Aurora Luxury | Bolsas, Roupas, Joias, Cosméticos e Achadinhos</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-content">
+            <a href="#" class="logo">
+                <img src="img/logo.png" alt="Logo GA Group Aurora Luxury">
+            </a>
+            <nav class="nav">
+                <a href="#bolsas">Bolsas</a>
+                <a href="#roupas">Roupas</a>
+                <a href="#joias">Joias</a>
+                <a href="#cosmeticos">Cosméticos</a>
+                <a href="#achadinhos">achadinhos</a>
+            </nav>
+            
+             <div class="header-icons">
+                <button id="btn-abrir-sacola" onclick="alternarSacola()" aria-label="Abrir Sacola">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                        <path d="M3 6h18"/>
+                        <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span id="contador-carrinho">0</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+        <section class="hero">
+        <img src="img/banner.png" alt="Coleção GA Group Aurora Luxury" class="hero-bg">
+        <div class="hero-overlay">
+            <a href="#vitrine" class="btn-dourado">Explorar Coleção</a>
+        </div>
+    </section>
+
+
+               <section class="categorias container">
+        <h2 class="titulo-secao">Nossas Categorias</h2>
+        <div class="grid-categorias">
+            <div class="card-categoria" style="background-image: url('img/fundo-bolsas.jpg');" onclick="filtrarCategoria('Bolsas')">
+                <div class="card-overlay">
+                    <img src="img/circulo-bolsas.jpg" alt="Bolsas" class="foto-circulo">
+                    <h3>BOLSAS</h3>
+                </div>
+            </div>
+
+            <div class="card-categoria" style="background-image: url('img/fundo-roupas.jpg');" onclick="filtrarCategoria('Roupas')">
+                <div class="card-overlay">
+                    <img src="img/circulo-roupas.jpg" alt="Roupas" class="foto-circulo">
+                    <h3>ROUPAS</h3>
+                </div>
+            </div>
+
+            <div class="card-categoria" style="background-image: url('img/fundo-joias.jpg');" onclick="filtrarCategoria('Joias')">
+                <div class="card-overlay">
+                    <img src="img/circulo-joias.jpg" alt="Joias" class="foto-circulo">
+                    <h3>JOIAS</h3>
+                </div>
+            </div>
+
+            <div class="card-categoria" style="background-image: url('img/fundo-cosmeticos.jpg');" onclick="filtrarCategoria('Cosméticos')">
+                <div class="card-overlay">
+                    <img src="img/circulo-cosmeticos.jpg" alt="Cosméticos" class="foto-circulo">
+                    <h3>COSMÉTICOS</h3>
+                </div>
+            </div>
+             <div class="card-categoria" style="background-image: url('img/fundo-achadinhos.jpg');" onclick="filtrarCategoria('Achadinhos')">
+                <div class="card-overlay">
+                    <img src="img/circulo-achadinhos.jpg" alt="Achadinhos" class="foto-circulo">
+                    <h3>ACHADINHOS</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="vitrine" class="vitrine container">
+        <div class="vitrine-header">
+            <h2 class="titulo-secao">Destaques da Coleção</h2>
+            <button class="btn-limpar" onclick="filtrarCategoria('Todos')">Ver Todos</button>
+        </div>
+        <div class="grid-produtos" id="lista-produtos"></div>
+    </section>
+
+        <section class="diferenciais">
+        <div class="container grid-diferenciais">
+            <div class="item-diferencial">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>QUALIDADE QUE VOCÊ CONFIA</span>
+            </div>
+            <div class="item-diferencial">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                    <path d="M15 18H9"/>
+                    <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                    <circle cx="17" cy="18" r="2"/>
+                    <circle cx="7" cy="18" r="2"/>
+                </svg>
+                <span>ENTREGA PARA TODO O BRASIL</span>
+            </div>
+            <div class="item-diferencial">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="5" rx="2"/>
+                    <line x1="2" x2="22" y1="10" y2="10"/>
+                </svg>
+                <span>PAGAMENTO SEGURO</span>
+            </div>
+            <div class="item-diferencial">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>
+                </svg>
+                <span>ATENDIMENTO PERSONALIZADO</span>
+            </div>
+        </div>
+    </section>
+
+    <<footer class="footer">
+        <div class="container footer-grid">
+            <!-- Coluna 1: Marca -->
+            <div class="footer-col">
+                <img src="img/logo.png" alt="Logo GA Group Aurora Luxury" class="footer-logo">
+                <h3>GA Group Aurora Luxury</h3>
+                <p>Curadoria exclusiva de bolsas, roupas, joias, cosméticos e achadinhos selecionados com sofisticação.</p>
+            </div>
+
+            <!-- Coluna 2: Navegação Rápida -->
+            <div class="footer-col">
+                <h4>Categorias</h4>
+                <ul class="footer-lista">
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Bolsas')">Bolsas</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Roupas')">Roupas</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Joias')">Joias</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Cosméticos')">Cosméticos</a></li>
+                    <li><a href="#vitrine" onclick="filtrarCategoria('Achadinhos')">Achadinhos</a></li>
+                </ul>
+            </div>
+
+            <!-- Coluna 3: Atendimento e Redes -->
+            <div class="footer-col">
+                <h4>Atendimento & Redes</h4>
+                <p>Enviamos para todo o Brasil</p>
+                <p class="footer-horario">Seg a Sáb • 09h às 19h</p>
+                <div class="footer-botoes">
+                    <a href="95981268370" target="_blank" rel="noopener noreferrer" class="btn-footer-social">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                        WhatsApp Oficial
+                    </a>
+                    <a href="https://www.instagram.com/group_aurorabr?lqvp=cnZ6bnRkd21ob3Bl" target="_blank" rel="noopener noreferrer" class="btn-footer-social">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+                        </svg>
+                        Instagram
+                    </a>
+                </div>
+                <div class="footer-pagamentos">
+                    <span>Aceitamos:</span>
+                    <span class="badge-pgto">PIX</span>
+                    <span class="badge-pgto">Cartão de Crédito</span>
+                    <span class="badge-pgto">Débito</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <p>&copy; 2026 GA Group Aurora Luxury. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Gaveta Lateral da Sacola + Frete -->
+    <div id="overlay-sacola" class="overlay-sacola" onclick="alternarSacola()"></div>
+    <aside id="gaveta-sacola" class="gaveta-sacola">
+        <div class="sacola-header">
+            <h3>Sua Sacola</h3>
+            <button onclick="alternarSacola()" class="btn-fechar-sacola">&times;</button>
+        </div>
+
+        <div id="itens-sacola" class="itens-sacola">
+            <!-- Itens salvos aparecem aqui -->
+        </div>
+
+        <div class="sacola-rodape">
+            <!-- Calculadora de Frete -->
+            <div class="box-frete">
+                <label for="input-cep">Calcular Frete (CEP):</label>
+                <div class="frete-input-group">
+                    <input type="text" id="input-cep" placeholder="00000-000" maxlength="9">
+                    <button onclick="calcularFrete()">Calcular</button>
+                </div>
+                <p id="resultado-frete" class="texto-frete"></p>
+            </div>
+
+            <div class="resumo-valores">
+                <p>Subtotal: <span id="valor-subtotal">R$ 0,00</span></p>
+                <p>Frete: <span id="valor-frete">A calcular</span></p>
+                <h4>Total: <span id="valor-total">R$ 0,00</span></h4>
+            </div>
+
+            <button id="btn-finalizar-wpp" type="button" onclick="prepararLinkWhatsApp()" class="btn-dourado btn-wpp-sacola">
+                Finalizar Pedido no WhatsApp
+            </button>
+        </div>
+    </aside>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
+        <!-- Gaveta Lateral da Sacola + Frete -->
+    <div id="overlay-sacola" class="overlay-sacola" onclick="alternarSacola()"></div>
+    <aside id="gaveta-sacola" class="gaveta-sacola">
+        <div class="sacola-header">
+            <h3>Sua Sacola</h3>
+            <button onclick="alternarSacola()" class="btn-fechar-sacola">&times;</button>
+        </div>
+
+        <div id="itens-sacola" class="itens-sacola">
+            <!-- Itens salvos aparecem aqui -->
+        </div>
+
+        <div class="sacola-rodape">
+            <!-- Calculadora de Frete -->
+            <div class="box-frete">
+                <label for="input-cep">Calcular Frete (CEP):</label>
+                <div class="frete-input-group">
+                    <input type="text" id="input-cep" placeholder="00000-000" maxlength="9">
+                    <button onclick="calcularFrete()">Calcular</button>
+                </div>
+                <p id="resultado-frete" class="texto-frete"></p>
+            </div>
+
+            <div class="resumo-valores">
+                <p>Subtotal: <span id="valor-subtotal">R$ 0,00</span></p>
+                <p>Frete: <span id="valor-frete">A calcular</span></p>
+                <h4>Total: <span id="valor-total">R$ 0,00</span></h4>
+            </div>
+
+                        <button id="btn-finalizar-wpp" type="button" onclick="prepararLinkWhatsApp()" class="btn-dourado btn-wpp-sacola">
+    Finalizar Pedido no WhatsApp
+</button>
+
+        </div>
+    </aside>
+    <script src="script.js"></script>
+</body>
+</html>
