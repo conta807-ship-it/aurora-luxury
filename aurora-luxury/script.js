@@ -14,10 +14,10 @@ async function carregarProdutosDaPlanilha() {
     try {
         const resposta = await fetch(linkPlanilhaCSV);
         if (!resposta.ok) throw new Error("Erro ao acessar planilha");
-        
+
         const textoCSV = await resposta.text();
         const linhas = textoCSV.split(/\r?\n/).slice(1);
-        
+
         todosProdutos = linhas
             .filter(linha => linha.trim() !== "")
             .map((linha, index) => {
@@ -30,6 +30,7 @@ async function carregarProdutosDaPlanilha() {
                     precoNumero: converterPrecoParaNumero(colunas[2] || "0"),
                     imagem: colunas[3] || "",
                     tipo: (colunas[4] || "sacola").toLowerCase(),
+                    descricao: colunas[4] || "",
                     linkAfiliado: colunas[5] || ""
                 };
             });
@@ -58,21 +59,86 @@ function renderizarProdutos(lista) {
         const card = document.createElement("div");
         card.className = "card-produto";
 
-        let botaoHtml = "";
-        if (produto.tipo === "afiliado" && produto.linkAfiliado) {
-            botaoHtml = `<a href="${produto.linkAfiliado}" target="_blank" rel="noopener noreferrer" class="btn-comprar">Comprar na Loja Parceira</a>`;
-        } else {
-            botaoHtml = `<button class="btn-comprar" onclick="adicionarNaSacola(${produto.id})">Adicionar à Sacola</button>`;
-        }
+        const botaoHtml = produto.linkAfiliado
+            ? `<a href="${produto.linkAfiliado}" target="_blank" rel="noopener noreferrer" class="btn-comprar">Comprar na Loja Parceira</a>`
+            : `<button class="btn-comprar" onclick="adicionarNaSacola(${produto.id})">Adicionar à Sacola</button>`;
 
         card.innerHTML = `
-            <img src="${produto.imagem}" alt="${produto.nome}" class="foto-produto">
-            <h4>${produto.nome}</h4>
-            <p class="preco">${produto.precoTexto}</p>
+            <div class="link-produto" onclick="abrirDetalhesProduto(${produto.id})">
+                <img src="${produto.imagem}" alt="${produto.nome}" class="foto-produto">
+                <h4>${produto.nome}</h4>
+            </div>
+            <p class="preco">${formatarMoeda(produto.precoNumero)}</p>
             ${botaoHtml}
         `;
         container.appendChild(card);
     });
+}
+
+function abrirDetalhesProduto(idProduto) {
+    const produto = todosProdutos.find(p => p.id === idProduto);
+    if (!produto) return;
+
+    let modal = document.getElementById("modal-detalhes-produto");
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "modal-detalhes-produto";
+        modal.className = "modal-produto-overlay";
+        modal.addEventListener("click", (e) => {
+            if (e.target === modal) fecharDetalhesProduto();
+        });
+        document.body.appendChild(modal);
+    }
+
+    const listaImagens = produto.imagens && produto.imagens.length > 0
+        ? produto.imagens
+        : [produto.imagem];
+
+    const miniaturasHtml = listaImagens.length > 1
+        ? `<div class="modal-produto-miniaturas">
+            ${listaImagens.map((url, idx) => `
+                <img src="${url}" alt="${produto.nome} - foto ${idx + 1}" class="modal-miniatura ${idx === 0 ? "ativa" : ""}" onclick="trocarFotoModal(this, '${url}')">
+            `).join("")}
+        </div>`
+        : "";
+
+    const descricaoTexto = produto.descricao && produto.descricao.toLowerCase() !== "sacola"
+        ? produto.descricao
+        : "Peça selecionada da coleção GA Group Aurora Luxury.";
+
+    const botaoModalHtml = produto.linkAfiliado
+        ? `<a href="${produto.linkAfiliado}" target="_blank" rel="noopener noreferrer" class="btn-comprar modal-produto-btn">Comprar na Loja Parceira</a>`
+        : `<button type="button" class="btn-comprar modal-produto-btn" onclick="adicionarNaSacola(${produto.id}); fecharDetalhesProduto();">Adicionar à Sacola</button>`;
+
+    modal.innerHTML = `
+        <div class="modal-produto-caixa">
+            <button type="button" class="modal-produto-fechar" onclick="fecharDetalhesProduto()" aria-label="Fechar">&times;</button>
+            <img id="modal-foto-principal" src="${listaImagens[0]}" alt="${produto.nome}" class="modal-produto-foto">
+            ${miniaturasHtml}
+            <div class="modal-produto-info">
+                <span class="modal-produto-categoria">${produto.categoria}</span>
+                <h3>${produto.nome}</h3>
+                <p class="modal-produto-descricao">${descricaoTexto}</p>
+                <p class="preco">${formatarMoeda(produto.precoNumero)}</p>
+                ${botaoModalHtml}
+            </div>
+        </div>
+    `;
+
+    modal.classList.add("ativo");
+}
+
+function trocarFotoModal(elemento, novaUrl) {
+    const principal = document.getElementById("modal-foto-principal");
+    if (principal) principal.src = novaUrl;
+
+    document.querySelectorAll(".modal-miniatura").forEach(img => img.classList.remove("ativa"));
+    elemento.classList.add("ativa");
+}
+
+function fecharDetalhesProduto() {
+    const modal = document.getElementById("modal-detalhes-produto");
+    if (modal) modal.classList.remove("ativo");
 }
 
 function filtrarCategoria(categoria) {
@@ -115,6 +181,12 @@ function salvarEAtualizarSacola() {
     listaHtml.innerHTML = "";
 
     if (sacola.length === 0) {
+        valorFreteAtual = 0;
+        cepInformado = "";
+        const elFrete = document.getElementById("valor-frete");
+        const infoFrete = document.getElementById("resultado-frete");
+        if (elFrete) elFrete.innerText = "A calcular";
+        if (infoFrete) infoFrete.innerText = "";
         listaHtml.innerHTML = "<p style='text-align:center; color:#777;'>Sua sacola está vazia.</p>";
     }
 
@@ -195,7 +267,7 @@ function prepararLinkWhatsApp() {
         subtotal += item.precoNumero;
     });
 
-    texto += `\n*Subtotal:* ${formatarMoeda(subtotal)}`;
+        texto += `\n*Subtotal:* ${formatarMoeda(subtotal)}`;
     if (cepInformado) {
         texto += `\n*CEP:* ${cepInformado}`;
         texto += `\n*Frete:* ${formatarMoeda(valorFreteAtual)}`;
@@ -212,4 +284,3 @@ function prepararLinkWhatsApp() {
 
 salvarEAtualizarSacola();
 carregarProdutosDaPlanilha();
-
